@@ -3,5 +3,6 @@ program decay
     implicit none
 
     call test_isotope
+    call test_composition
 
 end program decay

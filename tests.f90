@@ -1,6 +1,6 @@
 module mod_tests
     use mod_isotope
-
+    use mod_composition
     contains
 
     subroutine test_isotope
@@ -15,11 +15,27 @@ module mod_tests
 
         call init_isotope_from_name(u234, "U234")
 
-        call add_decay_mode(pu238, "alpha", "U234", 1.0)
-        call add_decay_mode(u234, "alpha", "Th230", 1.0)
+        call add_decay_mode(pu238, "alpha", "U234", 1.0_wp)
+        call add_decay_mode(u234, "alpha", "Th230", 1.0_wp)
 
         call print_isotope(pu238)
         call print_isotope(u234)
     end subroutine test_isotope
+
+    subroutine test_composition
+        ! test composition declaration
+        ! test reallocation of memory with 6th component
+        type(composition) :: compo
+
+        call add_component(compo, "U238", 1.0e24_wp)
+        call add_component(compo, "Pu239", 1.0e23_wp)
+        call add_component(compo, "H1", 1.0e12_wp)
+        call add_component(compo, "H2", 1.0e10_wp)
+        call add_component(compo, "H3", 1.0e11_wp)
+        call add_component(compo, "He4", 1.0e15_wp)
+
+        call print_composition(compo)
+
+    end subroutine test_composition
 
 end module
