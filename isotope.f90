@@ -20,12 +20,13 @@ module mod_isotope
         type(isotope), intent(in) :: iso
         integer :: i
 
-        print *, trim(iso%name), " (", iso%z, ", ", iso%a, ", ", iso%i, ")"
-        print *, "Half-time [s] = ", iso%half_life, " - Lambda [/s] = ", iso%lambda
+        ! print *, trim(iso%name), " (", iso%z, ", ", iso%a, ", ", iso%i, ")"
+        print "(A,A,I3,A,I3,A,I1,A)", trim(iso%name), " (", iso%z, ", ", iso%a, ", ", iso%i, ")"
+        print "(A,ES11.5,A,ES11.5)", "Half-time [s] = ", iso%half_life, " - Lambda [/s] = ", iso%lambda
         if (iso%decay_mode_nb > 0) then
-            print *, "Decay (", iso%decay_mode_nb," options):"
+            print "(A,I1,A)", "Decay (", iso%decay_mode_nb," options):"
             do i=1, iso%decay_mode_nb
-                print *, char(9), trim(iso%decay_modes(i)), " -> ", trim(iso%decay_products(i)), " (BR: ", iso%branching_ratios(i), ")"
+                print "(A,A10,A,A10,A,ES11.5,A)", char(9), trim(iso%decay_modes(i)), " -> ", trim(iso%decay_products(i)), " (BR: ", iso%branching_ratios(i), ")"
             end do
         end if
     end subroutine print_isotope
