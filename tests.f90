@@ -1,6 +1,7 @@
 module mod_tests
     use mod_isotope
     use mod_composition
+    use mod_chain
     contains
 
     subroutine test_isotope
@@ -37,5 +38,18 @@ module mod_tests
         call print_composition(compo)
 
     end subroutine test_composition
+
+    subroutine test_chain_construction_from_file
+        character(len=100) :: chain_file_path
+        type(composition) :: compo
+        type(chain) :: chain_
+
+        call add_component(compo, "U238", 1.0_wp)
+        chain_file_path = "chain.xml"
+
+        call build_chain(chain_, compo, chain_file_path)
+        call sort_chain_by_zai(chain_)
+        call print_chain(chain_)
+    end subroutine test_chain_construction_from_file
 
 end module

@@ -2,6 +2,7 @@ module mod_chain
     use mod_isotope
     use mod_constants
     use mod_composition
+    use mod_chain_file_handler
     implicit none
 
     type :: chain
@@ -15,10 +16,12 @@ module mod_chain
     subroutine print_chain(chain_)
         type(chain), intent(in) :: chain_
         integer :: m
-        print *, "isotopes in chain: ", chain_%isotope_nb
+        print *, "========================================================"
+        print *, chain_%isotope_nb, " isotopes in chain"
         do m=1, chain_%isotope_nb
             call print_isotope(chain_%isotopes(m))
         end do
+        print *, "========================================================"
     end subroutine print_chain
 
     subroutine reallocate_chain(chain_)
@@ -105,5 +108,51 @@ module mod_chain
         call move_alloc(n_isotopes, chain_%isotopes)
         chain_%isotope_allocated_nb = chain_%isotope_nb
     end subroutine
+
+    recursive subroutine recursive_addition_isotope(iso, chain_, opened_chain_file)
+        ! if iso not in chain, add it
+        ! if iso has decay mode and products, try to add then too with recursive call
+        ! assume chain file is already opened to opened_chain_file
+        type(isotope) :: iso, iso2
+        type(chain), intent(inout) :: chain_
+        integer, intent(in) :: opened_chain_file
+
+        integer :: l2
+
+        if (.not. iso_is_in_chain(iso, chain_)) then
+            call add_isotope_to_chain(iso, chain_)
+            if (iso%decay_mode_nb>0) then
+                do l2=1, iso%decay_mode_nb
+                    iso2 = build_isotope_from_chain_file(iso%decay_products(l2), opened_chain_file)
+                    call recursive_addition_isotope(iso2, chain_, opened_chain_file)
+                end do
+            end if
+        end if
+    end subroutine recursive_addition_isotope
+
+    subroutine build_chain(chain_, composition_, chain_file_path)
+        ! build decay chain from a composition and a chain file
+        type(chain), intent(inout) :: chain_
+        type(composition), intent(in) :: composition_
+        character(len=*), intent(in) :: chain_file_path
+        
+        integer :: opened_chain_file = 10
+        type(isotope) :: iso
+        integer :: k, ios
+
+        open(unit=opened_chain_file, file=chain_file_path, iostat=ios, status="old", action="read")
+        if (ios .ne. 0) then 
+            stop "Error opening chain file"
+        else
+            print *, "file [", trim(chain_file_path), "] opened"
+        end if
+
+        do k=1, composition_%isotope_nb
+            iso = build_isotope_from_chain_file(composition_%isotopes(k), opened_chain_file)
+            call recursive_addition_isotope(iso, chain_, opened_chain_file)
+        end do
+        close(opened_chain_file)
+        print *, "file [", trim(chain_file_path), "] closed"
+    end subroutine build_chain
 
 end module

@@ -1,5 +1,5 @@
 module mod_chain_file_handler
-    use mod_chain
+    use mod_isotope
     implicit none
 
     contains
