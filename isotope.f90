@@ -66,4 +66,35 @@ module mod_isotope
         end if
     end subroutine init_isotope_from_name
 
+    subroutine set_lambda(iso)
+        ! set lambda assuming half_life was defined
+        ! if stable: enforce half_life = lambda = 0.0
+        type(isotope), intent(inout) :: iso
+
+        if (iso%half_life .ne. 0.0) then
+            iso%lambda = log(2.0) / iso%half_life
+        else
+            iso%lambda = 0.0
+        end if
+    end subroutine set_lambda
+
+    subroutine add_decay_mode(iso, decay_mode, decay_product, branching_ratio)
+        ! add a decay mode to isotope with mode, product and br
+        ! ex: pu238, "alpha", "U234", 1.0
+        type(isotope), intent(inout) :: iso
+        character(len=*), intent(in) :: decay_mode, decay_product
+        real(wp), intent(in) :: branching_ratio
+
+        if (iso%decay_mode_nb == 5) then
+            print *, "cannot add another decay mode for ", iso%name, ": 5 already"
+            call print_isotope(iso)
+            return
+        end if
+
+        iso%decay_mode_nb = iso%decay_mode_nb + 1
+        iso%decay_modes(iso%decay_mode_nb) = decay_mode
+        iso%decay_products(iso%decay_mode_nb) = decay_product
+        iso%branching_ratios(iso%decay_mode_nb) = branching_ratio
+    end subroutine add_decay_mode
+
 end module
