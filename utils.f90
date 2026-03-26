@@ -171,4 +171,15 @@ module mod_utils
         end if
     end subroutine zai_from_name
 
+    function factorial(n) result (res)
+        integer, intent(in) :: n
+        integer :: res
+        
+        integer :: i
+        res = 1
+        do i=1, n
+            res = res * i
+        end do
+    end function factorial
+
 end module
