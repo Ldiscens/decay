@@ -7,16 +7,19 @@ program decay
     ! call test_isotope
     ! call test_composition
     ! call test_chain_construction_from_file
+    ! call test_read_write_compo_file
 
     character(len=100) :: chain_file_path
     type(composition) :: compo_in, compo_out
+    character(len=20) :: file_in = "compo_in.txt"
+    character(len=20) :: file_out = "compo_out.txt"
     real(wp) :: time, threshold
 
     chain_file_path = "chain.xml"
     time = 3600.0*24*365*10
     threshold = 0.0_wp
-    call add_component(compo_in, "Cs137", 1.0e23_wp)
 
+    call load_composition(compo_in, file_in)
     print *, "compo initiale:"
     call print_composition(compo_in)
 
@@ -24,5 +27,6 @@ program decay
 
     print *, "compo finale:"
     call print_composition(compo_out)
+    call export_composition(compo_out, file_out)
 
 end program decay

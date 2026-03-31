@@ -64,4 +64,70 @@ module mod_composition
         end if
     end subroutine print_composition
 
+    subroutine export_composition(compo, file_path)
+        type(composition), intent(in) :: compo
+        character(len=*), intent(in) :: file_path
+
+        integer :: opened_file, ios, i
+        opened_file = 12
+
+        open(unit=opened_file, file=file_path, iostat=ios, status="replace", action="write")
+        if (ios .ne. 0) then 
+            stop "Error opening composition file"
+        else
+            print *, "file [", trim(file_path), "] opened"
+        end if
+
+        do i=1, compo%isotope_nb
+            write(opened_file, "(A,A,ES15.9)") trim(compo%isotopes(i)), " ", compo%quantities(i)
+        end do
+
+        close(opened_file)
+        print *, "file [", trim(file_path), "] closed"
+    end subroutine export_composition
+
+    subroutine load_composition(compo, file_path)
+        type(composition), intent(inout) :: compo
+        character(len=*), intent(in) :: file_path
+
+        integer :: opened_file, ios, i, line_nb, z_, a_, i_, error_code
+        character(50) :: line
+        character(10) :: iso_name
+        real(wp) :: q
+        opened_file = 12
+
+        open(unit=opened_file, file=file_path, iostat=ios, status="old", action="read")
+        if (ios .ne. 0) then 
+            stop "Error opening composition file"
+        else
+            print *, "file [", trim(file_path), "] opened"
+        end if
+
+        do line_nb=0, 500
+            read(opened_file, "(A)", iostat=ios) line
+            if (ios .ne. 0) exit
+        end do
+        if (line_nb == 500) then
+            print *, "matrix cannot exceed 500 lines"
+            stop
+        end if
+        rewind(opened_file)
+
+        do i=1, line_nb
+            read(opened_file, *) iso_name, q
+            call zai_from_name(iso_name, z_, a_, i_)
+            call verify_zai(z_, a_, i_, error_code)
+
+            if (error_code == 0 .and. q > 0.0) then
+                call add_component(compo, iso_name, q)
+            else
+                print *, "trying to add quantity [", q, "] of ", iso_name, " but failed"
+                stop
+            end if
+        end do
+
+        close(opened_file)
+        print *, "file [", trim(file_path), "] closed"
+    end subroutine
+
 end module mod_composition

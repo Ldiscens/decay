@@ -2,6 +2,8 @@ module mod_tests
     use mod_isotope
     use mod_composition
     use mod_chain
+    implicit none
+
     contains
 
     subroutine test_isotope
@@ -51,5 +53,23 @@ module mod_tests
         call sort_chain_by_zai(chain_)
         call print_chain(chain_)
     end subroutine test_chain_construction_from_file
+
+    subroutine test_read_write_compo_file
+        type(composition) :: compo_in, compo_out
+        character(len=20) :: file_in = "compo_in_test.txt"
+        character(len=20) :: file_out = "compo_out_test.txt"
+        integer :: i
+
+        call load_composition(compo_in, file_in)
+        call print_composition(compo_in)
+
+        do i=1, compo_in%isotope_nb
+            call add_component(compo_out, compo_in%isotopes(i), compo_in%quantities(i))
+        end do
+        call add_component(compo_out, "Pu239", 1.0e19_wp)
+        call print_composition(compo_out)
+
+        call export_composition(compo_out, file_out)
+    end subroutine test_read_write_compo_file
 
 end module
